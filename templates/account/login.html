@@ -1,0 +1,37 @@
+{% extends 'flatpages/default.html' %}
+{% load socialaccount %}
+
+{% block content %}
+
+<h2>Войти в систему</h2>
+
+<form method="post">     {% csrf_token %}
+
+<table>
+    <tr>
+        <td>{{ form.login.label_tag }}</td>
+        <td>{{ form.login }}</td>
+    </tr>
+    <tr>
+        <td>{{ form.password.label_tag }}</td>
+        <td>{{ form.password }}</td>
+    </tr>
+</table>
+
+<input type="submit" value="Войти">
+
+</form>
+
+<button>
+    <a href="{% url 'account_signup' %}">Регистрация</a>
+</button>
+
+<hr>
+
+<p>Или войдите через Яндекс:</p>
+
+<a href="{% provider_login_url 'yandex' %}">
+    Войти через Яндекс
+</a>
+
+{% endblock content %}

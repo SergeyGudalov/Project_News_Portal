@@ -1,0 +1,43 @@
+{% extends 'flatpages/default.html' %}
+{% load censor %}
+
+{% block title %} Статьи {% endblock title %}
+
+{% block content %}
+
+<h1>Все статьи</h1>
+
+<h3>Количество статей: {{articles|length }}</h3>
+
+{% for item in articles %}
+{% if page_obj.has_previous %}
+       {# Для каждой ссылки пагинации указываем обработку через новый тег #}
+       <a href="?{% url_replace page=1 %}">1</a>
+       {% if page_obj.previous_page_number != 1 %}
+           ...
+           <a href="?{% url_replace page=page_obj.previous_page_number %}">{{ page_obj.previous_page_number }}</a>
+       {% endif %}
+   {% endif %}
+
+   {{ page_obj.number }}
+
+   {% if page_obj.has_next %}
+       <a href="?{% url_replace page=page_obj.next_page_number %}">{{ page_obj.next_page_number }}</a>
+       {% if paginator.num_pages != page_obj.next_page_number %}
+           ...
+           <a href="?{% url_replace page=page_obj.paginator.num_pages %}">{{ page_obj.paginator.num_pages }}</a>
+       {% endif %}
+   {% endif %}
+<h2>
+    <a href="{% url 'news_detail' item.pk %}">{{ item.title|censor }}</a>
+
+</h2>
+<p>{{ item.created_at|date:"d.m.Y" }}</p>
+<p>{{ item.text|truncatechars:20|censor }}</p>
+
+
+<hr>
+
+{% endfor %}
+
+{% endblock content %}

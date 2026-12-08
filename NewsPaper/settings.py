@@ -41,7 +41,13 @@ INSTALLED_APPS = [
     'django.contrib.flatpages',
     'news',
     'accounts',
-    'django_filters'
+    'django_filters',
+
+    'allauth',
+    'allauth.account',
+    'allauth.socialaccount',
+    'allauth.socialaccount.providers.google',
+    'allauth.socialaccount.providers.yandex'
 ]
 
 SITE_ID = 1
@@ -54,6 +60,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+
+    'allauth.account.middleware.AccountMiddleware',
 ]
 
 ROOT_URLCONF = 'NewsPaper.urls'
@@ -68,6 +76,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+
             ],
         },
     },
@@ -137,3 +146,25 @@ MAILERS = {
 STATICFILES_DIRS = [
     BASE_DIR / 'static'
 ]
+
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
+
+# Вход по электронной почте
+ACCOUNT_LOGIN_METHODS = {'email'}
+
+# Поля регистрации
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*,', 'password2*']
+
+# Проверка электронной почты
+ACCOUNT_EMAIL_VERIFICATION = 'optional'
+
+# Страница входа
+LOGIN_URL = '/accounts/login/'
+
+# Перенаправление после входа
+LOGIN_REDIRECT_URL = 'news_list'
+
+ACCOUNT_FORMS = {'signup': 'news.forms.BasicSignupForm',}

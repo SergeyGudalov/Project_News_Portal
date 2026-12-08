@@ -1,0 +1,14 @@
+{% extends 'flatpages/default.html' %}
+{% load socialaccount %}
+
+{% block content %}
+<h2> Регистрация </h2>
+<form method="post">
+{% csrf_token %}
+{{ form.as_p }}
+<input type="submit" value="Продолжить">
+</form>
+
+<p>Или зарегистрируйтесь через Яндекс:</p>
+<a href="{% provider_login_url 'yandex' %}"> Зарегистрироваться через Яндекс</a>
+{% endblock content%}

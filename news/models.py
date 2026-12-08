@@ -2,6 +2,7 @@ from django.db import models
 from django.contrib.auth.models import User
 
 
+
 class Author(models.Model):
     user = models.OneToOneField(
         User,
@@ -108,3 +109,4 @@ class Comment(models.Model):
     def dislike(self):
         self.rating -= 1
         self.save()
+
