@@ -7,12 +7,47 @@ from django.views.generic import (
 from .filters import PostFilter
 
 from .forms import PostForm
-from .models import Post
+from .models import Post, Category
 
-from django.shortcuts import redirect
+from django.shortcuts import render, redirect
 from django.contrib.auth.models import Group
 from django.contrib.auth.decorators import login_required
+from datetime import date
 
+
+@login_required
+def category_subscribe(request, pk):
+    category = Category.objects.get(pk=pk)
+
+    if category.subscribers.filter(pk=request.user.pk).exists():
+        category.subscribers.remove(request.user)
+    else:
+        category.subscribers.add(request.user)
+
+    return redirect('category_news', pk=category.pk)
+
+def category_news(request, pk):
+    category = Category.objects.get(pk=pk)
+    posts = Post.objects.filter(
+        categories=category
+    ).order_by('-created_at')
+
+    is_subscribed = False
+
+    if request.user.is_authenticated:
+        is_subscribed = category.subscribers.filter(
+            pk=request.user.pk
+        ).exists()
+
+    return render(
+        request,
+        'category_news.html',
+        {
+            'category': category,
+            'posts': posts,
+            'is_subscribed': is_subscribed,
+        }
+    )
 
 @login_required
 def become_author(request):
@@ -84,9 +119,18 @@ class PostCreate(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     permission_required = 'news.add_post'
 
     def form_valid(self, form):
-        post = form.save(commit=False)
-        post.post_type = self.post_type
+        if Post.objects.filter(
+            author=self.request.user.author,
+            post_type="NW",
+            created_at__date=date.today()
+        ).count() >= 3:
+            return redirect('news_list')
+
         return super().form_valid(form)
+
+
+
+
 
 
 class PostUpdate(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
@@ -113,6 +157,15 @@ class PostDelete(DeleteView):
 class NewsCreate(PostCreate):
     post_type = 'NW'
     success_url = reverse_lazy('news_list')
+
+    def form_valid(self, form):
+        if Post.objects.filter(
+            author=self.request.user.author,
+            post_type="NW",
+            created_at__date=date.today()
+        ).count() >= 3:
+            return redirect('news_list')
+        return super().form_valid(form)
 
 
 class NewsUpdate(PostUpdate):

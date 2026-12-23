@@ -1,0 +1,30 @@
+{% extends 'flatpages/default.html' %}
+{% block content %}
+
+<h1>Категория: {{ category.name }}</h1>
+
+{% if user.is_authenticated %}
+
+    <form method="post" action="{% url 'category_subscribe' category.pk %}">
+        {% csrf_token %}
+
+        {% if is_subscribed %}
+            <button type="submit">Отписаться</button>
+        {% else %}
+            <button type="submit">Подписаться</button>
+        {% endif %}
+    </form>
+
+{% else %}
+    <p>Чтобы подписаться, войдите в систему.</p>
+
+{% endif %}
+
+{% for post in posts %}
+    <h2>{{ post.title }}</h2>
+    <p>{{ post.text|truncatechars:100 }}</p>
+{% empty %}
+    <p>Публикаций пока нет.</p>
+{% endfor %}
+
+{% endblock content %}

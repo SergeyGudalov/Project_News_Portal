@@ -35,10 +35,17 @@ class Author(models.Model):
         return self.user.username
 
 class Category(models.Model):
-    name = models.CharField(unique=True)
+    name = models.CharField(max_length=255, unique=True)
+
+    subscribers = models.ManyToManyField(
+        User,
+        blank=True,
+        related_name='subscribed_categories'
+    )
 
     def __str__(self):
         return self.name.title()
+
 
 
 class Post(models.Model):
